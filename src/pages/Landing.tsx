@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import * as Accordion from '@radix-ui/react-accordion'
 import { Apple, Flower2, Headset, MessageCircle, Minus, Plus, QrCode, ShieldCheck, ShieldPlus, ShieldUser, Smile, Store, Thermometer } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
-import { VerdinhoBadge } from '@/components/ui/badges'
 import { Chip, Eyebrow } from '@/components/ui/form'
 import { CheckCircleFilled } from '@/components/icons'
 import { faqs } from '@/data/conteudo'
@@ -19,14 +18,20 @@ function Hero() {
       <div className="flex flex-col gap-7">
         <span className="inline-flex items-center gap-2 self-start rounded-full border border-ink-200 bg-white py-1.5 pl-2 pr-[14px] text-[13px] font-bold">
           <span className="rounded-full bg-verde-600 px-2 py-0.5 text-[11px] text-white">NOVO</span>
-          Indicações de plano de saúde com comissão rastreada
+          Marketing de indicações para plano de saúde
         </span>
-        <h1 className="m-0 text-balance text-[clamp(44px,6vw,72px)] font-extrabold leading-none tracking-[-0.05em]">
-          Indique planos de saúde. Receba <span className="text-verde-600">no verdinho.</span>
+        <h1 className="m-0 text-balance text-[clamp(36px,4.6vw,56px)] font-extrabold leading-[1.05] tracking-[-0.045em]">
+          <span className="block">INDIQUE UM CLIENTE</span>
+          <span className="block">para um <span className="text-verde-600">consultor de plano de saúde.</span></span>
         </h1>
-        <p className="m-0 max-w-[520px] text-pretty text-[19px] leading-[1.55] text-ink-600">
-          Espalhe seu QR Code no carro, na loja ou no Instagram. O cliente chama o seu consultor no WhatsApp, ele faz todo o atendimento e, com a adesão aprovada, manda a sua parte por Pix.
-        </p>
+        <div className="flex max-w-[560px] flex-col gap-3 text-pretty text-[19px] leading-[1.55] text-ink-600">
+          <p className="m-0">
+            Divulgue o seu QR Code para amigos, familiares e clientes em diversos lugares diferentes: na loja, no carro, no seu celular, nas redes sociais.
+          </p>
+          <p className="m-0">
+            Indique um consultor de plano de saúde da sua confiança. Ele faz todo o atendimento e, após o cliente ser aprovado, o consultor remunera você pelo marketing de indicações que você realizou.
+          </p>
+        </div>
         <div className="grid max-w-[560px] grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3">
           <Link
             to="/cadastro?papel=indicador"
@@ -34,7 +39,7 @@ function Hero() {
           >
             <QrCode size={26} />
             <span className="text-[18px] font-extrabold">Quero indicar e ganhar</span>
-            <span className="text-[13px] opacity-85">Motoristas, comércios e criadores</span>
+            <span className="text-[13px] opacity-85">Autônomos, comerciantes e criadores</span>
           </Link>
           <Link
             to="/cadastro?papel=consultor"
@@ -48,22 +53,21 @@ function Hero() {
       </div>
       <div className="relative">
         <img
-          src="https://images.pexels.com/photos/24981306/pexels-photo-24981306.jpeg?auto=compress&cs=tinysrgb&w=1200"
-          alt="Motorista de aplicativo sorrindo"
+          src="/hero-indicador.jpg"
+          alt="Homem mostrando o QR Code no celular para uma cliente na rua"
           className="block aspect-[4/5] w-full rounded-[28px] bg-ink-200 object-cover"
         />
-        <div className="absolute bottom-10 left-[-12px] flex min-w-[230px] flex-col gap-2 rounded-[18px] bg-white px-[18px] py-4 shadow-float sm:left-[-20px]">
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] font-semibold text-ink-600">Comissão · Ana</span>
-            <VerdinhoBadge />
-          </div>
+        <div className="absolute bottom-4 left-[-12px] flex w-[min(300px,70%)] flex-col gap-2 rounded-[18px] bg-white px-[18px] py-4 shadow-float sm:left-[-20px]">
+          <span className="text-[15px] font-extrabold leading-[1.25]">
+            <span className="font-semibold text-ink-600">Exemplo:</span> Comissão por marketing de indicação
+          </span>
           <div className="text-[30px] font-extrabold tracking-[-0.03em]">+ R$ 362,50</div>
         </div>
         <div className="absolute right-[-8px] top-9 flex items-center gap-[10px] rounded-2xl bg-ink-950 px-[14px] py-3 text-white shadow-dark sm:right-[-12px]">
           <MessageCircle size={22} className="text-verde-300" />
           <div className="flex flex-col">
-            <span className="text-[12px] opacity-70">WhatsApp · canal 01</span>
-            <span className="text-[14px] font-bold">Cliente chegou com o seu código</span>
+            <span className="text-[12px] opacity-70">WhatsApp · Cód. 129</span>
+            <span className="text-[14px] font-bold">Cliente cadastrado com seu código</span>
           </div>
         </div>
       </div>
@@ -72,8 +76,8 @@ function Hero() {
 }
 
 const passos = [
-  { n: '01', icon: <QrCode size={28} />, iconCls: 'bg-ink-950 text-white', title: 'Espalhe seu QR Code', text: 'Capa de encosto do banco, cartão no balcão, banner ou post. Cada canal tem um código próprio, então você sabe de onde veio cada cliente.' },
-  { n: '02', icon: <MessageCircle size={28} />, iconCls: 'bg-azul-solid text-white', title: 'O consultor atende no WhatsApp', text: 'O cliente escaneia e cai direto no WhatsApp do seu consultor, com o seu código na mensagem. O consultor cota, negocia e fecha.' },
+  { n: '01', icon: <QrCode size={28} />, iconCls: 'bg-ink-950 text-white', title: 'Espalhe seu QR Code', text: 'Realize o marketing de indicações de diversas formas diferentes: pelo celular, cartão de visita, banner, redes sociais etc.\nCada pessoa cadastrada no site terá o seu próprio código para que o consultor saiba quem indicou o cliente.' },
+  { n: '02', icon: <MessageCircle size={28} />, iconCls: 'bg-azul-solid text-white', title: 'O consultor de plano de saúde atende no WhatsApp', text: 'O cliente escaneia o seu QR Code e vai direto para o WhatsApp do consultor de plano de saúde, com o código do seu QR Code na mensagem.' },
 ]
 
 function ComoFunciona() {
@@ -82,7 +86,7 @@ function ComoFunciona() {
       <div className="mx-auto flex max-w-[1200px] flex-col gap-12 px-7 py-[88px]">
         <div className="flex max-w-[640px] flex-col gap-3">
           <Eyebrow>Como funciona</Eyebrow>
-          <h2 className={h2}>Três passos, do QR Code ao seu Pix.</h2>
+          <h2 className={h2}>Três passos do QR Code até o dinheiro cair na sua conta.</h2>
         </div>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-5">
           {passos.map((p) => (
@@ -92,7 +96,7 @@ function ComoFunciona() {
                 <span className="text-[48px] font-extrabold tracking-[-0.04em] text-ink-200">{p.n}</span>
               </div>
               <div className="text-[22px] font-extrabold tracking-[-0.02em]">{p.title}</div>
-              <p className="m-0 text-[15px] leading-[1.55] text-ink-600">{p.text}</p>
+              <p className="m-0 whitespace-pre-line text-[15px] leading-[1.55] text-ink-600">{p.text}</p>
             </div>
           ))}
           <div className="flex flex-col gap-4 rounded-[24px] bg-verde-600 p-7 text-white">
@@ -102,9 +106,9 @@ function ComoFunciona() {
               </span>
               <span className="text-[48px] font-extrabold tracking-[-0.04em] text-white/30">03</span>
             </div>
-            <div className="text-[22px] font-extrabold tracking-[-0.02em]">Comissão no verdinho</div>
+            <div className="text-[22px] font-extrabold tracking-[-0.02em]">Remuneração</div>
             <p className="m-0 text-[15px] leading-[1.55] text-verde-100">
-              Entrevista de saúde aprovada: o consultor registra a venda, o status vira Verdinho ✓ e ele manda a sua parte por Pix.
+              Após a aprovação do cliente pelo plano de saúde, o consultor registra a venda e envia os valores que foram combinados para a conta bancária de quem realizou o marketing de indicações.
             </p>
           </div>
         </div>
