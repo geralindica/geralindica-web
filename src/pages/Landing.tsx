@@ -8,7 +8,8 @@ import { CheckCircleFilled } from '@/components/icons'
 import { faqs } from '@/data/conteudo'
 import { brl } from '@/lib/utils'
 import { useConfig } from '@/data/queries'
-import { calcularSplit, pct } from '@/lib/negocio'
+import { aliquotaDoConsultor, calcularSplit, pct } from '@/lib/negocio'
+import { Segmentado } from '@/components/painel/comum'
 
 const h2 = 'm-0 text-[34px] font-extrabold leading-[1.05] tracking-[-0.04em] sm:text-[44px]'
 
@@ -119,12 +120,56 @@ function ComoFunciona() {
 
 const tickets = [800, 1000, 1500]
 
+type Tipo = 'PF' | 'PJ'
+
+/** Aba consultor pessoa física / jurídica (com a faixa do PJ), usada no simulador e no exemplo do split. */
+function useTipoConsultor() {
+  const cfg = useConfig()
+  const c = cfg.data
+  const [tipo, setTipo] = useState<Tipo>('PF')
+  const [faixa, setFaixa] = useState<1 | 2>(1)
+  const aliquota = c ? aliquotaDoConsultor(c, tipo, faixa) : null
+  const descricao = tipo === 'PF' ? 'consultor pessoa física' : `consultor pessoa jurídica, faixa ${faixa}`
+  return { c, tipo, setTipo, faixa, setFaixa, aliquota, descricao }
+}
+
+function TipoConsultor({ c, tipo, setTipo, faixa, setFaixa }: ReturnType<typeof useTipoConsultor>) {
+  const rotuloFaixa = (f: 1 | 2) => {
+    const a = c ? aliquotaDoConsultor(c, 'PJ', f) : null
+    return `Faixa ${f}${a == null ? '' : ` · ${pct(a)}`}`
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <Segmentado
+        valor={tipo}
+        onChange={setTipo}
+        opcoes={[
+          { v: 'PF', label: 'Consultor pessoa física' },
+          { v: 'PJ', label: 'Consultor pessoa jurídica' },
+        ]}
+        className="[&>button]:whitespace-normal [&>button]:text-center"
+      />
+      {tipo === 'PJ' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] font-bold text-ink-600">Faixa de imposto do consultor:</span>
+          {([1, 2] as const).map((f) => (
+            <Chip key={f} active={faixa === f} onClick={() => setFaixa(f)} className="rounded-[10px] px-3 py-1.5 text-[13px]">
+              {rotuloFaixa(f)}
+            </Chip>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Simulador() {
   const [n, setN] = useState(5)
   const [ticket, setTicket] = useState(1000)
-  const cfg = useConfig()
-  const per = cfg.data ? calcularSplit(ticket, cfg.data.aliquota_pf, cfg.data.pct_indicador, cfg.data.pct_consultor_restante).indicador : 0
-  const semImposto = !!cfg.data && cfg.data.aliquota_pf == null
+  const tc = useTipoConsultor()
+  const { c, aliquota } = tc
+  const per = c ? calcularSplit(ticket, aliquota, c.pct_indicador, c.pct_consultor_restante).indicador : 0
+  const semImposto = !!c && aliquota == null
 
   return (
     <section className="mx-auto grid max-w-[1200px] grid-cols-[repeat(auto-fit,minmax(min(100%,420px),1fr))] items-center gap-12 px-7 py-[88px]">
@@ -132,9 +177,12 @@ function Simulador() {
         <Eyebrow>Simulador de ganhos</Eyebrow>
         <h2 className={h2}>Quanto você pode ganhar por mês?</h2>
         <p className="m-0 text-[17px] leading-[1.55] text-ink-600">
-          Arraste para simular. Valores ilustrativos, com consultor pessoa física.{semImposto && ' O imposto ainda está sendo definido, então a conta ainda não desconta imposto.'}</p>
+          Arraste para simular. Escolha se o consultor é pessoa física ou jurídica: o imposto do consultor muda o valor líquido e, com ele, a sua parte. Valores ilustrativos.
+          {semImposto && ' O imposto deste tipo ainda está sendo definido, então a conta ainda não desconta imposto.'}
+        </p>
       </div>
       <div className="flex flex-col gap-7 rounded-[28px] border border-ink-200 bg-white p-6 shadow-md sm:p-8">
+        <TipoConsultor {...tc} />
         <div className="flex flex-col gap-3">
           <div className="flex items-baseline justify-between">
             <label htmlFor="sim-n" className="text-[15px] font-bold">
@@ -157,10 +205,14 @@ function Simulador() {
         <div className="flex flex-col gap-1.5 rounded-[20px] bg-ink-950 p-6 text-white" aria-live="polite">
           <span className="text-[14px] font-semibold text-verde-200">Você ganha aproximadamente</span>
           <span className="text-[44px] font-extrabold leading-[1.05] tracking-[-0.045em] sm:text-[52px]">
-            {cfg.data ? brl(per * n) : '—'}
+            {c ? brl(per * n) : '—'}
             <span className="text-[18px] tracking-normal opacity-60"> /mês</span>
           </span>
-          <span className="text-[13px] text-ink-400">{cfg.data ? `${brl(per)} por adesão aprovada` : 'Simulação indisponível no momento'}</span>
+          <span className="text-[13px] text-ink-400">
+            {c
+              ? `${brl(per)} por adesão aprovada · ${tc.descricao}${aliquota == null ? '' : ` (imposto ${pct(aliquota)})`}`
+              : 'Simulação indisponível no momento'}
+          </span>
         </div>
       </div>
     </section>
@@ -168,9 +220,9 @@ function Simulador() {
 }
 
 function Split() {
-  const cfg = useConfig()
-  const c = cfg.data
-  const r = c ? calcularSplit(1000, c.aliquota_pf, c.pct_indicador, c.pct_consultor_restante) : null
+  const tc = useTipoConsultor()
+  const { c, aliquota } = tc
+  const r = c ? calcularSplit(1000, aliquota, c.pct_indicador, c.pct_consultor_restante) : null
   const v = (x: number | undefined) => (x == null ? '—' : brl(x))
   return (
     <section className="bg-ink-950 text-white">
@@ -184,12 +236,13 @@ function Split() {
         </div>
         <div className="flex flex-col gap-[14px] rounded-[24px] bg-white p-7 text-ink-950">
           <span className="text-[18px] font-extrabold">Exemplo de adesão</span>
+          <TipoConsultor {...tc} />
           <div className="flex justify-between text-[15px]">
             <span className="text-ink-600">Valor da adesão</span>
             <span className="font-bold">{brl(1000)}</span>
           </div>
           <div className="flex justify-between text-[15px]">
-            <span className="text-ink-600">{!c ? 'Imposto' : c.aliquota_pf == null ? 'Imposto (a definir)' : `Imposto (${pct(c.aliquota_pf)}, consultor PF)`}</span>
+            <span className="text-ink-600">{!c ? 'Imposto' : aliquota == null ? 'Imposto (a definir)' : `Imposto (${pct(aliquota)}, consultor ${tc.tipo === 'PF' ? 'PF' : `PJ faixa ${tc.faixa}`})`}</span>
             <span className="font-bold text-vermelho-fg">− {v(r?.imposto)}</span>
           </div>
           <div className="border-t border-dashed border-ink-200" />
