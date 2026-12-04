@@ -231,7 +231,7 @@ function Split() {
           <Eyebrow className="text-verde-300">Transparência do split</Eyebrow>
           <h2 className={h2}>Metade do lucro líquido é sua. Sem letra miúda.</h2>
           <p className="m-0 text-[17px] leading-[1.6] text-ink-300">
-            Do valor da adesão sai o imposto do consultor. Do que sobra, {c ? pct(c.pct_indicador) : 'metade'} é seu. Quem paga é o consultor, por Pix, depois da entrevista de saúde aprovada. A Geralindica não segura o seu dinheiro: você acompanha cada venda no painel.
+            Do valor da adesão sai o imposto do consultor. Do que sobra, {c ? pct(c.pct_indicador) : 'metade'} é seu. Quem paga é o consultor, depois da entrevista de saúde aprovada. A Geralindica não segura o seu dinheiro: você acompanha cada venda no painel.
           </p>
         </div>
         <div className="flex flex-col gap-[14px] rounded-[24px] bg-white p-7 text-ink-950">
