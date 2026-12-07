@@ -14,7 +14,6 @@ import { cn } from '@/lib/utils'
 
 type Role = 'ind' | 'con'
 
-const PERFIS = ['Motorista de app', 'Comércio', 'Criador de conteúdo', 'Salão de beleza', 'Farmácia', 'Outro']
 const h1 = 'm-0 text-[26px] font-extrabold tracking-[-0.035em] sm:text-[30px]'
 
 function Stepper({ names, step }: { names: string[]; step: number }) {
@@ -49,7 +48,7 @@ export function Cadastro() {
   const [step, setStep] = useState(1)
   const [role, setRole] = useState<Role>(initialRole)
   const [pj, setPj] = useState(false)
-  const [d, setD] = useState({ nome: '', razao: '', doc: '', tel: '', email: '', senha: '', perfil: PERFIS[0], susep: '', cidade: '', administradora: '', limite: '30' })
+  const [d, setD] = useState({ nome: '', razao: '', doc: '', tel: '', email: '', senha: '', perfil: '', susep: '', cidade: '', administradora: '', limite: '30' })
   const [pickId, setPickId] = useState(preId)
   const [aceite, setAceite] = useState(false)
   const [erro, setErro] = useState('')
@@ -92,7 +91,8 @@ export function Cadastro() {
       if (d.senha.length < 8) return 'A senha precisa ter pelo menos 8 caracteres.'
     }
     if (step === 3) {
-      if (isInd && !pickId) return 'Escolha um consultor com vaga.'
+      if (isInd && !pickId && lista.length > 0) return 'Escolha um consultor com vaga.'
+      if (isInd && d.perfil.trim().length < 3) return 'Conte onde você vai divulgar seus QR Codes.'
       if (!isInd && d.susep.trim().length < 6) return 'Informe seu registro SUSEP.'
       if (!isInd && d.cidade.trim().length < 3) return 'Informe sua cidade de atuação.'
     }
@@ -125,7 +125,7 @@ export function Cadastro() {
               documento: d.doc,
               telefone: d.tel,
               ...(isInd
-                ? { consultor_id: pickId, perfil: d.perfil, razao_social: pj ? d.razao.trim() : undefined }
+                ? { consultor_id: pickId, perfil: d.perfil.trim(), razao_social: pj ? d.razao.trim() : undefined }
                 : { cidade: d.cidade.trim(), susep: d.susep.trim(), administradora: d.administradora.trim(), max_indicadores: Number(d.limite) || 30 }),
             },
           },
@@ -252,6 +252,11 @@ export function Cadastro() {
                 <>
                   <div className="flex flex-col gap-[10px]" role="radiogroup" aria-label="Consultor">
                     {consultores.isLoading && <div className="text-[14px] text-ink-600">Carregando consultores…</div>}
+                    {!consultores.isLoading && lista.length === 0 && (
+                      <div className="rounded-[14px] bg-ink-50 px-4 py-3 text-[14px] leading-[1.5] text-ink-600">
+                        Ainda não há consultor com vaga. Você pode continuar o cadastro e escolher o seu consultor depois, no painel.
+                      </div>
+                    )}
                     {lista.map((c) => {
                       const sel = c.id === pickId
                       return (
@@ -284,14 +289,7 @@ export function Cadastro() {
                   <Link to="/consultores" target="_blank" className="self-start text-[13px] font-bold text-verde-700">
                     Ver todos na vitrine →
                   </Link>
-                  <label className="flex flex-col gap-1.5 text-[13px] font-bold">
-                    Onde você vai divulgar?
-                    <select value={d.perfil} onChange={set('perfil')} className="h-12 rounded-[12px] border border-ink-200 bg-white px-3 text-[15px] font-medium outline-none focus:border-verde-500">
-                      {PERFIS.map((p) => (
-                        <option key={p}>{p}</option>
-                      ))}
-                    </select>
-                  </label>
+                  <Field label="Onde você vai divulgar?" value={d.perfil} onChange={set('perfil')} maxLength={120} placeholder="Ex.: no meu carro de aplicativo, na minha loja, no Instagram" />
                 </>
               ) : (
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-[14px]">
