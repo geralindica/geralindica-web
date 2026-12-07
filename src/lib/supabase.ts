@@ -22,6 +22,7 @@ export function mensagemErro(e: unknown): string {
   if (/rate limit/i.test(msg)) return 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.'
   if (/Email address .* is invalid|invalid email/i.test(msg)) return 'Este e-mail não é válido. Confira e tente de novo.'
   if (/Error sending confirmation email|sending .*email/i.test(msg)) return 'Não conseguimos enviar o e-mail de confirmação agora. Tente de novo em alguns minutos.'
+  if (/Anonymous sign-ins are disabled/i.test(msg)) return 'O chat está temporariamente indisponível. Tente de novo em alguns minutos.'
   if (/Signups not allowed/i.test(msg)) return 'Novos cadastros estão temporariamente fechados.'
   if (/JWT expired|session.*expired/i.test(msg)) return 'Sua sessão expirou. Entre de novo.'
   if (/Failed to fetch|NetworkError/i.test(msg)) return 'Sem conexão com o servidor. Verifique sua internet.'

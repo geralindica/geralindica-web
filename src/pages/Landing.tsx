@@ -67,7 +67,7 @@ function Hero() {
         <div className="absolute right-[-8px] top-9 flex items-center gap-[10px] rounded-2xl bg-ink-950 px-[14px] py-3 text-white shadow-dark sm:right-[-12px]">
           <MessageCircle size={22} className="text-verde-300" />
           <div className="flex flex-col">
-            <span className="text-[12px] opacity-70">WhatsApp · Cód. 129</span>
+            <span className="text-[12px] opacity-70">Chat Geralindica · Cód. 129</span>
             <span className="text-[14px] font-bold">Cliente cadastrado com seu código</span>
           </div>
         </div>
@@ -78,7 +78,7 @@ function Hero() {
 
 const passos = [
   { n: '01', icon: <QrCode size={28} />, iconCls: 'bg-ink-950 text-white', title: 'Espalhe seu QR Code', text: 'Realize o marketing de indicações de diversas formas diferentes: pelo celular, cartão de visita, banner, redes sociais etc.\nCada pessoa cadastrada no site terá o seu próprio código para que o consultor saiba quem indicou o cliente.' },
-  { n: '02', icon: <MessageCircle size={28} />, iconCls: 'bg-azul-solid text-white', title: 'O consultor de plano de saúde atende no WhatsApp', text: 'O cliente escaneia o seu QR Code e vai direto para o WhatsApp do consultor de plano de saúde, com o código do seu QR Code na mensagem.' },
+  { n: '02', icon: <MessageCircle size={28} />, iconCls: 'bg-azul-solid text-white', title: 'O consultor de plano de saúde atende no chat', text: 'O cliente escaneia o seu QR Code e abre o chat da Geralindica com o consultor de plano de saúde, já com o seu código registrado.' },
 ]
 
 function ComoFunciona() {
@@ -309,7 +309,7 @@ function ParaConsultores() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] items-center gap-10 rounded-[28px] border border-ink-200 bg-white p-6 sm:p-10">
         <div className="flex flex-col gap-[14px]">
           <Eyebrow>Para consultores</Eyebrow>
-          <h2 className="m-0 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[36px]">Clientes de indicadores, direto no seu WhatsApp.</h2>
+          <h2 className="m-0 text-[30px] font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-[36px]">Clientes de indicadores, direto no seu chat.</h2>
           <p className="m-0 text-[16px] leading-[1.6] text-ink-600">
             Monte uma carteira de até 30 indicadores, organize cada cliente no CRM e registre suas vendas para esquentar a sua temperatura na vitrine.
           </p>

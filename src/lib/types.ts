@@ -1,4 +1,5 @@
-export type Papel = 'indicador' | 'consultor' | 'admin'
+/** administrador = equipe que emite o contrato do plano; cliente = quem chega pelo QR Code (login anônimo). */
+export type Papel = 'indicador' | 'consultor' | 'admin' | 'administrador' | 'cliente'
 export type TipoPessoa = 'PF' | 'PJ'
 
 export type Etapa =
@@ -166,4 +167,45 @@ export type Produto = {
   previsao: string | null
   lista_espera: boolean
   ordem: number
+}
+
+// ---------------- Chat interno (07/12/2026) ----------------
+export type StatusConversa = 'aberta' | 'aguardando_contrato' | 'contrato_enviado' | 'encerrada'
+export type PapelChat = 'cliente' | 'consultor' | 'administrador'
+
+/** Linha de minhas_conversas(): a mesma função serve cliente, consultor, administrador e admin (e o app). */
+export type Conversa = {
+  id: string
+  status: StatusConversa
+  meu_papel: PapelChat
+  cliente: string
+  consultor: string
+  consultor_foto: string | null
+  administrador: string | null
+  /** Eu sou o administrador que entrou nesta conversa. */
+  sou_administrador: boolean | null
+  plano: string | null
+  valor: number | null
+  /** Só para consultor e equipe. */
+  lead_id: string | null
+  ultima_mensagem: string | null
+  ultima_mensagem_em: string
+  contrato_pedido_em: string | null
+  created_at: string
+}
+
+export type Mensagem = {
+  id: string
+  conversa_id: string
+  autor_id: string | null
+  autor_papel: PapelChat | 'sistema'
+  tipo: 'texto' | 'contrato' | 'sistema'
+  texto: string
+  /** PDF no bucket "contratos-clientes" (pasta = id da conversa). */
+  arquivo: string | null
+  /** Link de pagamento da operadora/administradora. */
+  link: string | null
+  /** O Guardião trocou o texto original. */
+  bloqueada: boolean
+  created_at: string
 }

@@ -14,7 +14,7 @@ import { useMeuConsultor } from './dados'
 
 type Regime = 'PF' | 'PJ1' | 'PJ2'
 
-/** Dados do consultor: WhatsApp (o QR Code dos indicadores abre nele) e PF/PJ, que define o imposto de cada venda. */
+/** Dados do consultor: WhatsApp (contato com a Geralindica e os indicadores; cliente não vê) e PF/PJ, que define o imposto de cada venda. */
 export function MeusDados() {
   const p = usePerfil()
   const { refreshProfile } = useAuth()
@@ -36,7 +36,7 @@ export function MeusDados() {
     },
     onSuccess: async () => {
       await refreshProfile()
-      toast('WhatsApp salvo. O QR Code dos seus indicadores já abre nele.')
+      toast('WhatsApp salvo.')
     },
     onError: (e) => toast(mensagemErro(e), 'erro'),
   })
@@ -82,7 +82,7 @@ export function MeusDados() {
             Seu WhatsApp
           </span>
           <p className="m-0 text-[13px] leading-[1.5] text-ink-600">
-            Quando um cliente escaneia o QR Code de um indicador seu, o WhatsApp abre direto neste número, com o código do indicador na mensagem.
+            Contato seu com a Geralindica e com os seus indicadores. Os clientes não veem este número: o atendimento é pelo chat da plataforma (menu Conversas).
           </p>
           <form
             className="flex flex-col gap-3"

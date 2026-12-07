@@ -40,7 +40,7 @@ export function ContratoPendente() {
     },
   })
 
-  if (!profile || profile.papel === 'admin' || profile.contrato_assinado_em) return null
+  if (!profile || (profile.papel !== 'indicador' && profile.papel !== 'consultor') || profile.contrato_assinado_em) return null
   const pdf = profile.papel === 'consultor' ? '/contratos/contrato-consultor.pdf' : '/contratos/contrato-indicador.pdf'
   const seletor = (
     <input
