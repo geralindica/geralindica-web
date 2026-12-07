@@ -315,5 +315,14 @@ espera('admin desativa o administrador', await como('admin', `select public.admi
 const sem = await como('adm', `select count(*)::int n from public.conversas`)
 espera('desativado perde acesso às conversas', sim(sem.ok && sem.rows[0].n === 0), true)
 
+// --- Área dos sócios ---
+await db.query(`insert into private.socios (email, nome) values ('socio@t.st', 'Sócio Teste')`)
+let socioRecusado = false
+try { await criar('intruso2', { papel: 'socio', nome: 'X' }) } catch { socioRecusado = true }
+espera('e-mail fora da lista não entra na área dos sócios', sim(socioRecusado), true)
+await criar('socio', { papel: 'socio', nome: 'Sócio Teste' })
+espera('e-mail liberado vira admin', sim((await um(`select papel from public.profiles where id = $1`, [u.socio])).papel === 'admin'), true)
+espera('ninguém lê a lista de sócios pela API', sim(!(await um(`select has_table_privilege('authenticated', 'private.socios', 'select') p`)).p), true)
+
 console.log(falhas ? `\n${falhas} teste(s) falharam` : '\nTodos os testes passaram')
 process.exit(falhas ? 1 : 0)
