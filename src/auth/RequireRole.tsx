@@ -9,7 +9,7 @@ export function RequireRole({ papel, children }: { papel: Papel; children: React
   const loc = useLocation()
 
   if (loading || (session && !profile)) return <Carregando tela />
-  if (!session || !profile) return <Navigate to={`/entrar?voltar=${encodeURIComponent(loc.pathname)}`} replace />
+  if (!session || !profile) return <Navigate to={papel === 'admin' ? '/socios' : `/entrar?voltar=${encodeURIComponent(loc.pathname)}`} replace />
   if (profile.papel !== papel) return <Navigate to={painelDe(profile.papel)} replace />
   return <>{children}</>
 }
