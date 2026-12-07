@@ -19,9 +19,11 @@ type Props = {
   barraInferior?: boolean
   rodapeExtra?: ReactNode
   largura?: number
+  /** Cliente do QR entra sem senha (login anônimo): sair faria perder as conversas. */
+  ocultarSair?: boolean
 }
 
-export function PainelLayout({ nav, subtitulo, papelLabel, foto, escuro, barraInferior, rodapeExtra, largura = 1320 }: Props) {
+export function PainelLayout({ nav, subtitulo, papelLabel, foto, escuro, barraInferior, rodapeExtra, largura = 1320, ocultarSair }: Props) {
   const { profile, signOut } = useAuth()
   const { pathname } = useLocation()
   useEffect(() => {
@@ -74,9 +76,11 @@ export function PainelLayout({ nav, subtitulo, papelLabel, foto, escuro, barraIn
               <span className="truncate text-[14px] font-bold">{nome}</span>
               <span className="truncate text-[12px] text-ink-400">{papelLabel}</span>
             </div>
-            <button type="button" onClick={signOut} title="Sair" aria-label="Sair" className="cursor-pointer rounded-lg p-1.5 text-ink-400 hover:text-vermelho-fg">
-              <LogOut size={19} />
-            </button>
+            {!ocultarSair && (
+              <button type="button" onClick={signOut} title="Sair" aria-label="Sair" className="cursor-pointer rounded-lg p-1.5 text-ink-400 hover:text-vermelho-fg">
+                <LogOut size={19} />
+              </button>
+            )}
           </div>
         </div>
       </aside>
@@ -89,10 +93,12 @@ export function PainelLayout({ nav, subtitulo, papelLabel, foto, escuro, barraIn
               <Logo branca={escuro} />
             </Link>
             <span className="text-[11px] font-bold uppercase tracking-[.08em] text-ink-400">{subtitulo}</span>
-            <button type="button" onClick={signOut} className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-bold text-ink-400">
-              <LogOut size={17} />
-              Sair
-            </button>
+            {!ocultarSair && (
+              <button type="button" onClick={signOut} className="ml-auto flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-[13px] font-bold text-ink-400">
+                <LogOut size={17} />
+                Sair
+              </button>
+            )}
           </div>
           {!barraInferior && (
             <nav className="flex gap-1 overflow-x-auto px-3 pb-2.5">

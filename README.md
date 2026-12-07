@@ -33,10 +33,12 @@ As contas de demonstração são só de teste e saem antes do lançamento. Os bo
 | Área | Rotas |
 |---|---|
 | Site | `/`, `/consultores`, `/consultores/:id`, `/entrar`, `/cadastro?papel=indicador\|consultor&consultor=<id>`, `/redefinir-senha`, `/termos`, `/privacidade` |
-| QR Code | `/q/:codigo` conta o escaneamento e abre o WhatsApp com a mensagem e o código do canal |
+| QR Code | `/q/:codigo` conta o escaneamento e abre o chat com o consultor (cliente entra sem senha) |
+| Cliente | `/chat`, `/chat/:id` |
+| Administrador | `/administrador` (contratos para emitir), `/administrador/conversas`, `/administrador/conversas/:id`; cadastro por convite em `/equipe` |
 | Indicador | `/indicador`, `/indicador/qr`, `/indicador/extrato` (minhas vendas), `/indicador/consultor`, `/indicador/dados` |
-| Consultor | `/consultor`, `/consultor/leads`, `/consultor/leads/:id`, `/consultor/indicadores`, `/consultor/perfil` |
-| Admin | `/admin`, `/admin/split`, `/admin/usuarios`, `/admin/catalogo` |
+| Consultor | `/consultor`, `/consultor/conversas`, `/consultor/leads`, `/consultor/leads/:id`, `/consultor/indicadores`, `/consultor/perfil` |
+| Admin | `/admin`, `/admin/contratos`, `/admin/conversas`, `/admin/guardiao`, `/admin/split`, `/admin/usuarios`, `/admin/equipe`, `/admin/catalogo` |
 
 ## Como está organizado
 
@@ -72,6 +74,8 @@ Veja `src/integrations/README.md`. O QR Code → WhatsApp é real. O contrato Go
 `vercel.json` já faz o roteamento da SPA. Configure as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no projeto da Vercel e, no Supabase (Authentication → URL Configuration), adicione o domínio em *Site URL* e *Redirect URLs*.
 
 ## Pendências fora do código
+
+0. **Chat do cliente**: ligar *Allow anonymous sign-ins* em Authentication → Sign In / Providers (o cliente do QR entra sem senha). Recomendado ligar também o CAPTCHA (Turnstile) em Authentication → Attack Protection, para evitar abuso.
 
 1. **E-mail de confirmação**: o servidor de e-mail padrão do Supabase só envia para membros da equipe e tem limite baixo. Para cadastro público, configure um SMTP (ex.: Resend) em Authentication → Emails, ou desligue "Confirm email" em Authentication → Providers → Email.
 2. **Senhas vazadas**: ligar "Leaked password protection" em Authentication → Policies.

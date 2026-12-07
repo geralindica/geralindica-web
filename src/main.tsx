@@ -14,6 +14,7 @@ import { Cadastro } from '@/pages/Cadastro'
 import { RedefinirSenha } from '@/pages/RedefinirSenha'
 import { QrRedirect } from '@/pages/QrRedirect'
 import { Legal } from '@/pages/Legal'
+import { CadastroEquipe } from '@/pages/CadastroEquipe'
 import './index.css'
 
 // Painéis carregados sob demanda: o site público não baixa o código das áreas logadas.
@@ -34,6 +35,17 @@ const AdminLayout = lazy(() => import('@/pages/admin/AdminLayout').then((m) => (
 const Vendas = lazy(() => import('@/pages/admin/Vendas').then((m) => ({ default: m.Vendas })))
 const Split = lazy(() => import('@/pages/admin/Split').then((m) => ({ default: m.Split })))
 const Usuarios = lazy(() => import('@/pages/admin/Usuarios').then((m) => ({ default: m.Usuarios })))
+const Guardiao = lazy(() => import('@/pages/admin/Guardiao').then((m) => ({ default: m.Guardiao })))
+const Equipe = lazy(() => import('@/pages/admin/Equipe').then((m) => ({ default: m.Equipe })))
+const ConversasConsultor = lazy(() => import('@/pages/consultor/Conversas').then((m) => ({ default: m.ConversasConsultor })))
+const ConversaConsultor = lazy(() => import('@/pages/consultor/Conversas').then((m) => ({ default: m.ConversaConsultor })))
+const AdministradorLayout = lazy(() => import('@/pages/administrador/AdministradorLayout').then((m) => ({ default: m.AdministradorLayout })))
+const FilaContratos = lazy(() => import('@/pages/administrador/Conversas').then((m) => ({ default: m.FilaContratos })))
+const TodasConversas = lazy(() => import('@/pages/administrador/Conversas').then((m) => ({ default: m.TodasConversas })))
+const ConversaEquipe = lazy(() => import('@/pages/administrador/Conversas').then((m) => ({ default: m.ConversaEquipe })))
+const ClienteLayout = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteLayout })))
+const ClienteConversas = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteConversas })))
+const ClienteChat = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteChat })))
 const Catalogo = lazy(() => import('@/pages/admin/Catalogo').then((m) => ({ default: m.Catalogo })))
 
 const queryClient = new QueryClient({
@@ -56,6 +68,7 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="entrar" element={<Login />} />
                 <Route path="cadastro" element={<Cadastro />} />
                 <Route path="redefinir-senha" element={<RedefinirSenha />} />
+                <Route path="equipe" element={<CadastroEquipe />} />
                 <Route path="termos" element={<Legal tipo="termos" />} />
                 <Route path="privacidade" element={<Legal tipo="privacidade" />} />
               </Route>
@@ -84,6 +97,8 @@ createRoot(document.getElementById('root')!).render(
                 <Route index element={<Dashboard />} />
                 <Route path="leads" element={<Leads />} />
                 <Route path="leads/:id" element={<LeadDetalhe />} />
+                <Route path="conversas" element={<ConversasConsultor />} />
+                <Route path="conversas/:id" element={<ConversaConsultor />} />
                 <Route path="indicadores" element={<MeusIndicadores />} />
                 <Route path="perfil" element={<PerfilPublico />} />
                 <Route path="dados" element={<DadosConsultor />} />
@@ -100,6 +115,34 @@ createRoot(document.getElementById('root')!).render(
                 <Route path="split" element={<Split />} />
                 <Route path="usuarios" element={<Usuarios />} />
                 <Route path="catalogo" element={<Catalogo />} />
+                <Route path="contratos" element={<FilaContratos base="/admin/conversas" />} />
+                <Route path="conversas" element={<TodasConversas base="/admin/conversas" />} />
+                <Route path="conversas/:id" element={<ConversaEquipe base="/admin/conversas" />} />
+                <Route path="guardiao" element={<Guardiao />} />
+                <Route path="equipe" element={<Equipe />} />
+              </Route>
+              <Route
+                path="administrador"
+                element={
+                  <RequireRole papel="administrador">
+                    <AdministradorLayout />
+                  </RequireRole>
+                }
+              >
+                <Route index element={<FilaContratos base="/administrador/conversas" />} />
+                <Route path="conversas" element={<TodasConversas base="/administrador/conversas" />} />
+                <Route path="conversas/:id" element={<ConversaEquipe base="/administrador/conversas" />} />
+              </Route>
+              <Route
+                path="chat"
+                element={
+                  <RequireRole papel="cliente">
+                    <ClienteLayout />
+                  </RequireRole>
+                }
+              >
+                <Route index element={<ClienteConversas />} />
+                <Route path=":id" element={<ClienteChat />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

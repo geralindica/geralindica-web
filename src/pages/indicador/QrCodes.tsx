@@ -144,13 +144,13 @@ export function QrCodes() {
             <div className="rounded-[12px] bg-white p-2">
               <QR texto={linkCanal(primeiro.codigo)} size={120} />
             </div>
-            <span className="text-[12px] font-semibold opacity-90">Aponte a câmera e receba sua cotação no WhatsApp</span>
+            <span className="text-[12px] font-semibold opacity-90">Aponte a câmera e receba sua cotação pelo chat</span>
             <span className="mt-auto rounded-full bg-white px-3 py-1.5">
               <Logo small className="h-4" />
             </span>
           </div>
           <p className="m-0 text-center text-[12px] text-ink-600">
-            Ao escanear, o cliente abre o WhatsApp da Geralindica já com o código <b className="font-mono">{primeiro.codigo}</b>. O escaneamento é contado aqui.
+            Ao escanear, o cliente abre o chat da Geralindica já com o código <b className="font-mono">{primeiro.codigo}</b>. O escaneamento é contado aqui.
           </p>
         </Card>
       )}

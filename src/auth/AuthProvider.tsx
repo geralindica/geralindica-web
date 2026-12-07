@@ -15,7 +15,10 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null)
 
 export function painelDe(papel: Papel) {
-  return papel === 'admin' ? '/admin' : papel === 'consultor' ? '/consultor' : '/indicador'
+  if (papel === 'admin') return '/admin'
+  if (papel === 'administrador') return '/administrador'
+  if (papel === 'cliente') return '/chat'
+  return papel === 'consultor' ? '/consultor' : '/indicador'
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

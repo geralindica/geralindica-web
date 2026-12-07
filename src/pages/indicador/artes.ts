@@ -84,7 +84,7 @@ export async function gerarArte(tipo: TipoArte, link: string, rotulo: string, co
     const y = textoQuebrado(ctx, 'Plano de saúde sem fila de corretor', 70, 150, 520, 74, 'left')
     ctx.font = '600 30px Manrope, system-ui, sans-serif'
     ctx.globalAlpha = 0.92
-    textoQuebrado(ctx, 'Aponte a câmera e receba sua cotação no WhatsApp.', 70, y + 20, 500, 40, 'left')
+    textoQuebrado(ctx, 'Aponte a câmera e receba sua cotação pelo chat.', 70, y + 20, 500, 40, 'left')
     ctx.globalAlpha = 1
     await logo(ctx, 70, H - 70, 44, 'left')
     const q = 380
@@ -109,7 +109,7 @@ export async function gerarArte(tipo: TipoArte, link: string, rotulo: string, co
     ctx.fillStyle = '#fff'
     ctx.font = `700 ${story ? 46 : 42}px Manrope, system-ui, sans-serif`
     ctx.globalAlpha = 0.95
-    textoQuebrado(ctx, 'Aponte a câmera e receba sua cotação no WhatsApp', W / 2, yQR + q + 72 + (story ? 110 : 90), W - 240, story ? 58 : 54, 'center')
+    textoQuebrado(ctx, 'Aponte a câmera e receba sua cotação pelo chat', W / 2, yQR + q + 72 + (story ? 110 : 90), W - 240, story ? 58 : 54, 'center')
     ctx.globalAlpha = 1
     ctx.font = '600 30px "JetBrains Mono", monospace'
     ctx.textAlign = 'center'

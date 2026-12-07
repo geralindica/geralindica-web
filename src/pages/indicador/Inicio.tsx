@@ -87,7 +87,7 @@ export function Inicio() {
         ) : (
           <>
             <BarraFunil label="Escaneamentos" n={funil.data!.escaneamentos} total={funil.data!.escaneamentos} color="#1F2E45" />
-            <BarraFunil label="Conversas no WhatsApp" n={funil.data!.conversas} total={funil.data!.escaneamentos} color="#3B7BE8" />
+            <BarraFunil label="Conversas no chat" n={funil.data!.conversas} total={funil.data!.escaneamentos} color="#3B7BE8" />
             <BarraFunil label="Cotações" n={funil.data!.cotacoes} total={funil.data!.escaneamentos} color="#3B7BE8" />
             <BarraFunil label="Vendas fechadas" n={funil.data!.fechados} total={funil.data!.escaneamentos} color="#F2A516" />
             <BarraFunil label="Aprovados (Verdinho)" n={funil.data!.aprovados} total={funil.data!.escaneamentos} color="#0F9D58" />
