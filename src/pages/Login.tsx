@@ -86,6 +86,9 @@ export function Login() {
             Criar conta
           </Link>
         </div>
+        <Link to="/equipe" className="self-center text-[13px] font-bold text-ink-400 hover:text-ink-950">
+          É da equipe Geralindica? Entrar como equipe
+        </Link>
         {DEMO.length > 0 && (
           <div className="flex flex-col gap-2 border-t border-dashed border-ink-200 pt-4">
             <span className="text-center text-[12px] font-bold uppercase tracking-[.06em] text-ink-400">Demonstração (só no ambiente local)</span>

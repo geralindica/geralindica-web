@@ -13,7 +13,7 @@ import { Card } from '@/components/painel/comum'
 import { Field } from '@/components/ui/form'
 import { Carregando, ErroBox, Vazio, useToast } from '@/components/ui/feedback'
 import { usePerfil } from '@/auth/AuthProvider'
-import { useConfig } from '@/data/queries'
+import { useConfig, usePlanos } from '@/data/queries'
 import { useLead, useMeuConsultor } from './dados'
 
 const ICONE_EVENTO: Record<LeadEvento['tipo'], { icon: LucideIcon; bg: string; fg: string }> = {
@@ -268,7 +268,9 @@ function RegistrarVenda({ lead, venda }: { lead: LeadComOrigem; venda: Venda | n
     data: venda?.data_venda ?? hojeISO,
     status: statusInicial,
     bonif: venda?.bonificacao_pct != null ? String(Number(venda.bonificacao_pct)).replace('.', ',') : '',
+    plano: venda?.plano_id ?? '',
   })
+  const planos = usePlanos()
   const toast = useToast()
   const perfil = usePerfil()
   const me = useMeuConsultor()
@@ -289,6 +291,7 @@ function RegistrarVenda({ lead, venda }: { lead: LeadComOrigem; venda: Venda | n
       p_data: f.data,
       p_status: f.status,
       p_bonificacao: f.bonif.trim() === '' ? null : Number(f.bonif.replace(',', '.')),
+      p_plano: f.plano || null,
     })
     if (error) throw error
   }, () => (f.status === 'aprovado' ? 'Venda registrada. Agora faça o Pix do indicador e da Geralindica.' : 'Venda registrada.'))
@@ -333,6 +336,23 @@ function RegistrarVenda({ lead, venda }: { lead: LeadComOrigem; venda: Venda | n
           }}
         >
           <Field label="Cliente (primeiro nome)" value={f.cliente} maxLength={60} onChange={(e) => setF({ ...f, cliente: e.target.value })} />
+          {(planos.data?.length ?? 0) > 0 && (
+            <label className="flex flex-col gap-1.5 text-[13px] font-bold">
+              Plano vendido
+              <select
+                value={f.plano}
+                onChange={(e) => setF({ ...f, plano: e.target.value })}
+                className="h-12 rounded-[12px] border border-ink-200 bg-white px-3 text-[15px] font-medium outline-none focus:border-verde-500"
+              >
+                <option value="">Escolha o plano</option>
+                {planos.data!.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.operadora} · {p.nome}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <Field label="Código do indicador" value={f.codigo} onChange={(e) => setF({ ...f, codigo: e.target.value.toUpperCase() })} placeholder="Vazio se o cliente veio sem indicador" className="font-mono" />
           <div className="grid grid-cols-2 gap-3">
             <Field label="Valor da adesão (R$)" value={f.valor} inputMode="decimal" onChange={(e) => setF({ ...f, valor: e.target.value.replace(/[^\d,.]/g, '') })} />
