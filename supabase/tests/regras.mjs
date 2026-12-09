@@ -315,6 +315,42 @@ espera('admin desativa o administrador', await como('admin', `select public.admi
 const sem = await como('adm', `select count(*)::int n from public.conversas`)
 espera('desativado perde acesso às conversas', sim(sem.ok && sem.rows[0].n === 0), true)
 
+// --- Robô guardião (08/12/2026) ---
+await criar('cli3', { papel: 'cliente', nome: 'Rita' })
+const conv3 = (await como('cli3', `select public.iniciar_conversa('Rita Lima', '19988887777', $1) as id`, [k1.codigo])).rows?.[0]?.id
+for (const [nome, txt] of [['número por extenso', 'nove nove oito sete seis 5 quatro 3 2 1'], ['e-mail disfarçado', 'manda no fulano arroba gmail'], ['perfil de rede social', 'me segue la @rita.lima'], ['pedido de número', 'me passa seu numero que eu te ligo'], ['dados bancários', 'agencia 1234 conta 56789-0']]) {
+  const r = await como('c2', `select bloqueada from public.enviar_mensagem($1, $2)`, [conv3, txt])
+  espera(`robô guardião bloqueia ${nome}`, sim(r.ok && r.rows[0].bloqueada), true)
+}
+for (const txt of ['São 3 parcelas de 400,00 - 350,00 - 300,00', 'Qual o número do contrato?', 'um dois tres, testando']) {
+  const r = await como('cli3', `select bloqueada from public.enviar_mensagem($1, $2)`, [conv3, txt])
+  espera(`robô guardião deixa passar: "${txt}"`, sim(r.ok && !r.rows[0].bloqueada), true)
+}
+const desc = await como('c2', `select bloqueada from public.enviar_mensagem($1, 'Consigo te dar um desconto na adesão se fechar hoje')`, [conv3])
+const aviso = await como('admin', `select count(*)::int n from public.admin_alertas_guardiao() where not bloqueou`)
+espera('consultor falando em desconto passa, mas vira aviso para o admin', sim(desc.ok && !desc.rows[0].bloqueada && aviso.ok && aviso.rows[0].n === 1), true)
+
+espera('consultor não mexe na tabela de planos', await como('c2', `select public.admin_salvar_plano(null, 'Amil', 'Amil 400', true, 500, 100)`), false, 'Apenas admin')
+const pl = (await como('admin', `select public.admin_salvar_plano(null, 'Amil', 'Amil 400 Enfermaria', true, 650, 120) as id`)).rows?.[0]?.id
+espera('admin cadastra plano na tabela', sim(pl), true)
+espera('consultor lê o nome do plano', sim((await como('c2', `select nome from public.planos_tabela`)).rows?.[0]?.nome === 'Amil 400 Enfermaria'), true)
+espera('consultor não lê o valor de tabela', await como('c2', `select valor_adesao from public.planos_tabela`), false, 'permission denied')
+
+await como('c2', `select public.solicitar_contrato($1, 'Amil 400 Enfermaria', 650)`, [conv3])
+const lead3 = (await um(`select lead_id from public.conversas where id = $1`, [conv3])).lead_id
+espera('consultor registra venda com o plano', await como('c2', `select public.registrar_venda($1, 'Rita', $2, 500, $3, 'aguardando_entrevista', null, $4)`, [lead3, k1.codigo, hoje, pl]), true)
+const gv = await como('admin', `select string_agg(regra, ',' order by regra) r from public.admin_guardiao_vendas()`)
+espera('desconto no ato e valor abaixo do pedido de contrato viram alerta', sim(gv.ok && gv.rows[0].r === 'desconto_ato_venda,valor_menor_que_contrato'), true)
+espera('consultor não vê os alertas de venda', await como('c2', `select * from public.admin_guardiao_vendas()`), false, 'Apenas admin')
+await como('c2', `select public.registrar_venda($1, 'Rita', $2, 650, $3, 'aprovado', 80, $4)`, [lead3, k1.codigo, hoje, pl])
+const gv2 = await como('admin', `select id, regra from public.admin_guardiao_vendas()`)
+espera('valor corrigido limpa os alertas e bonificação abaixo da tabela vira alerta', sim(gv2.ok && gv2.rows.length === 1 && gv2.rows[0].regra === 'bonificacao_abaixo'), true)
+espera('admin marca o alerta como revisado', await como('admin', `select public.admin_revisar_alerta_guardiao('venda', $1)`, [gv2.rows?.[0]?.id]), true)
+espera('cliente não revisa alerta', await como('cli3', `select public.admin_revisar_alerta_guardiao('venda', $1)`, [gv2.rows?.[0]?.id]), false, 'Apenas admin')
+await como('admin', `select public.admin_salvar_plano($1, 'Amil', 'Amil 400 Enfermaria', false, 700, 40)`, [pl])
+const gv3 = await como('admin', `select count(*)::int n from public.admin_guardiao_vendas() where revisado_em is null`)
+espera('tabela nova reavalia a venda (plano sem ato da venda não acusa desconto)', sim(gv3.ok && gv3.rows[0].n === 0), true)
+
 // --- Área dos sócios ---
 await db.query(`insert into private.socios (email, nome) values ('socio@t.st', 'Sócio Teste')`)
 let socioRecusado = false

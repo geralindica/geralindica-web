@@ -127,8 +127,36 @@ export type Venda = {
   aliquota: number
   /** Bonificação da operadora depois do Verdinho (% do valor da adesão). */
   bonificacao_pct: number | null
+  /** Plano da tabela do Guardião (opcional): o robô compara a venda com o valor de tabela e a bonificação. */
+  plano_id: string | null
   created_at: string
   updated_at: string
+}
+
+/** Plano como o consultor vê (sem os valores de referência, que só o admin lê). */
+export type PlanoOpcao = { id: string; operadora: string; nome: string; tem_ato_venda: boolean }
+
+/** Linha da tabela de planos do Guardião (Admin → Guardião). */
+export type PlanoTabela = PlanoOpcao & { valor_adesao: number | null; bonificacao_pct: number | null; ativo: boolean; vendas: number }
+
+export type RegraGuardiaoVenda = 'desconto_ato_venda' | 'valor_menor_que_contrato' | 'bonificacao_abaixo' | 'reprovada_apos_contrato'
+
+/** O que o robô guardião achou numa venda registrada. Só o admin vê. */
+export type AlertaVenda = {
+  id: string
+  venda_id: string
+  lead_id: string | null
+  regra: RegraGuardiaoVenda
+  gravidade: 'alta' | 'media' | 'baixa'
+  detalhe: string
+  consultor: string
+  cliente: string
+  data_venda: string
+  status: StatusVenda
+  valor_esperado: number | null
+  valor_registrado: number | null
+  revisado_em: string | null
+  created_at: string
 }
 
 export type Canal = {

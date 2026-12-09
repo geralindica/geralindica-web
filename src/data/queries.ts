@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { enriquecerConsultores } from '@/lib/negocio'
-import type { Avaliacao, ConfigSplit, ConsultorRow, Produto } from '@/lib/types'
+import type { Avaliacao, ConfigSplit, ConsultorRow, PlanoOpcao, Produto } from '@/lib/types'
 
 /** Vitrine pública: consultores publicados já ordenados por ranking. */
 export function useConsultores() {
@@ -64,5 +64,18 @@ export function useProdutos() {
       if (error) throw error
       return (data ?? []) as Produto[]
     },
+  })
+}
+
+/** Planos ativos da tabela do Guardião, para o consultor escolher ao registrar a venda (só nome e operadora). */
+export function usePlanos() {
+  return useQuery({
+    queryKey: ['planos'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('planos_tabela').select('id, operadora, nome, tem_ato_venda').eq('ativo', true).order('operadora').order('nome')
+      if (error) throw error
+      return (data ?? []) as PlanoOpcao[]
+    },
+    staleTime: 5 * 60_000,
   })
 }
