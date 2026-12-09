@@ -15,7 +15,6 @@ import { RedefinirSenha } from '@/pages/RedefinirSenha'
 import { QrRedirect } from '@/pages/QrRedirect'
 import { Legal } from '@/pages/Legal'
 import { CadastroEquipe } from '@/pages/CadastroEquipe'
-import { Socios } from '@/pages/Socios'
 import './index.css'
 
 // Painéis carregados sob demanda: o site público não baixa o código das áreas logadas.
@@ -47,6 +46,10 @@ const ConversaEquipe = lazy(() => import('@/pages/administrador/Conversas').then
 const ClienteLayout = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteLayout })))
 const ClienteConversas = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteConversas })))
 const ClienteChat = lazy(() => import('@/pages/chat/Cliente').then((m) => ({ default: m.ClienteChat })))
+// Entrada escondida dos sócios: endereço só na variável VITE_ROTA_SOCIOS (Vercel / .env.local), nunca no código.
+// Sem a variável, a rota não existe. O código da página fica num arquivo separado.
+const ROTA_SOCIOS = String(import.meta.env.VITE_ROTA_SOCIOS ?? '').replace(/^\/+|\/+$/g, '')
+const Socios = lazy(() => import('@/pages/Socios').then((m) => ({ default: m.Socios })))
 const Catalogo = lazy(() => import('@/pages/admin/Catalogo').then((m) => ({ default: m.Catalogo })))
 
 const queryClient = new QueryClient({
@@ -62,7 +65,7 @@ createRoot(document.getElementById('root')!).render(
             <Suspense fallback={<Carregando tela />}>
             <Routes>
               <Route path="q/:codigo" element={<QrRedirect />} />
-              <Route path="socios" element={<Socios />} />
+              {ROTA_SOCIOS && <Route path={ROTA_SOCIOS} element={<Socios />} />}
               <Route element={<Layout />}>
                 <Route index element={<Landing />} />
                 <Route path="consultores" element={<Vitrine />} />
