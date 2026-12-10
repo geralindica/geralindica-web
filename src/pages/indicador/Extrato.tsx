@@ -4,7 +4,9 @@ import type { StatusVenda, VendaIndicador } from '@/lib/types'
 import { Chip } from '@/components/ui/form'
 import { AvisoPagamento, Card, DetalheVenda, LinhaVenda, SeloLGPD, TituloPagina } from '@/components/painel/comum'
 import { Carregando, ErroBox, Modal, Vazio } from '@/components/ui/feedback'
-import { useVendas } from './dados'
+import { usePorConsultor, useVendas } from './dados'
+import { brl } from '@/lib/utils'
+import { dataBR } from '@/lib/negocio'
 
 const FILTROS: { k: string; label: string; st: StatusVenda | null }[] = [
   { k: 'todos', label: 'Todas', st: null },
@@ -27,6 +29,7 @@ export function Extrato() {
         <TituloPagina titulo="Minhas vendas" />
         <div className="text-[14px] text-ink-600">Vendas que o seu consultor registrou com os seus códigos. Toque para ver o detalhe.</div>
       </div>
+      <PlanilhaPorConsultor />
       <AvisoPagamento />
       <div className="-mx-[18px] flex gap-1.5 overflow-x-auto px-[18px] pb-0.5 sm:mx-0 sm:px-0">
         {FILTROS.map((x) => (
@@ -53,5 +56,51 @@ export function Extrato() {
         {aberta && <DetalheVenda v={aberta} config={config.data} />}
       </Modal>
     </>
+  )
+}
+
+/** Um consultor por linha: clientes indicados, fechados (Verdinho), a receber e já recebido. */
+function PlanilhaPorConsultor() {
+  const q = usePorConsultor()
+  if (q.isLoading || q.error || !q.data?.length) return null
+  const tot = q.data.reduce((a, r) => ({ ind: a.ind + r.indicados, fec: a.fec + r.fechados, rec: a.rec + r.a_receber, pago: a.pago + r.recebido }), { ind: 0, fec: 0, rec: 0, pago: 0 })
+  const grade = 'grid grid-cols-[minmax(0,1.6fr)_80px_80px_110px_110px] gap-3'
+  return (
+    <Card className="overflow-x-auto">
+      <div className="min-w-[560px]">
+        <div className="border-b border-ink-200 px-5 pb-2 pt-4 text-[15px] font-extrabold">Clientes por consultor</div>
+        <div className={`${grade} border-b border-ink-200 bg-ink-50 px-5 py-2.5 text-[12px] font-bold text-ink-600`}>
+          <span>Consultor</span>
+          <span className="text-right">Indicados</span>
+          <span className="text-right">Fechados</span>
+          <span className="text-right">A receber</span>
+          <span className="text-right">Recebido</span>
+        </div>
+        {q.data.map((r) => (
+          <div key={r.consultor_id} className={`${grade} items-center border-b border-ink-100 px-5 py-3 text-[14px]`}>
+            <div className="min-w-0">
+              <div className="truncate font-bold">{r.consultor}</div>
+              <div className="truncate text-[12px] text-ink-600">
+                {r.meu_consultor ? 'Seu consultor' : 'Outro consultor'}
+                {r.ultima_indicacao && ` · última indicação em ${dataBR(r.ultima_indicacao)}`}
+              </div>
+            </div>
+            <span className="text-right font-bold">{r.indicados}</span>
+            <span className="text-right font-bold">{r.fechados}</span>
+            <span className="text-right font-extrabold text-verde-700">{brl(r.a_receber)}</span>
+            <span className="text-right text-ink-600">{brl(r.recebido)}</span>
+          </div>
+        ))}
+        {q.data.length > 1 && (
+          <div className={`${grade} items-center bg-ink-50 px-5 py-3 text-[14px] font-extrabold`}>
+            <span>Total</span>
+            <span className="text-right">{tot.ind}</span>
+            <span className="text-right">{tot.fec}</span>
+            <span className="text-right text-verde-700">{brl(tot.rec)}</span>
+            <span className="text-right">{brl(tot.pago)}</span>
+          </div>
+        )}
+      </div>
+    </Card>
   )
 }

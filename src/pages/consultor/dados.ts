@@ -125,7 +125,20 @@ export function useDashboard() {
   })
 }
 
-export type MeuIndicador = { id: string; nome: string; perfil: string | null; tipo_pessoa: string; canais: string[]; leads: number; aprovados: number; a_repassar: number; consultor_desde: string | null }
+/** a_repassar = o que ainda deve de Pix (aprovadas sem Pix marcado); ja_pago = aprovadas com Pix marcado. */
+export type MeuIndicador = {
+  id: string
+  nome: string
+  perfil: string | null
+  tipo_pessoa: string
+  canais: string[]
+  leads: number
+  aprovados: number
+  a_repassar: number
+  ja_pago: number
+  na_carteira: boolean
+  consultor_desde: string | null
+}
 
 export function useMeusIndicadores() {
   return useQuery({
@@ -133,7 +146,29 @@ export function useMeusIndicadores() {
     queryFn: async () => {
       const { data, error } = await supabase.rpc('meus_indicadores')
       if (error) throw error
-      return ((data ?? []) as MeuIndicador[]).map((i) => ({ ...i, leads: Number(i.leads), aprovados: Number(i.aprovados), a_repassar: Number(i.a_repassar) }))
+      return ((data ?? []) as MeuIndicador[]).map((i) => ({
+        ...i,
+        leads: Number(i.leads),
+        aprovados: Number(i.aprovados),
+        a_repassar: Number(i.a_repassar),
+        ja_pago: Number(i.ja_pago ?? 0),
+        na_carteira: i.na_carteira ?? true,
+      }))
+    },
+  })
+}
+
+export type VendaDoIndicador = { id: string; cliente: string; data_venda: string; valor_adesao: number; valor_indicador: number; pix_indicador_em: string | null }
+
+/** Vendas aprovadas de um indicador com este consultor, com a parte do indicador e se o Pix já foi marcado. */
+export function useVendasDoIndicador(indicador: string | null) {
+  return useQuery({
+    queryKey: ['con', 'indicador-vendas', indicador],
+    enabled: !!indicador,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('vendas_do_meu_indicador', { p_indicador: indicador })
+      if (error) throw error
+      return ((data ?? []) as VendaDoIndicador[]).map((v) => ({ ...v, valor_adesao: Number(v.valor_adesao), valor_indicador: Number(v.valor_indicador) }))
     },
   })
 }

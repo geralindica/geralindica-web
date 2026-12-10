@@ -73,3 +73,33 @@ export function totaisVendas(itens: VendaIndicador[] | undefined) {
 
 export const linkCanal = (codigo: string) => `${window.location.origin}/q/${codigo}`
 export const rotuloCanal = (numero: number) => `CANAL ${String(numero).padStart(2, '0')}`
+
+/** A "planilha" do indicador: quantos clientes mandou para cada consultor, quantos fecharam e o que tem a receber. */
+export type PorConsultor = {
+  consultor_id: string
+  consultor: string
+  consultor_foto: string | null
+  meu_consultor: boolean
+  indicados: number
+  fechados: number
+  a_receber: number
+  recebido: number
+  ultima_indicacao: string | null
+}
+
+export function usePorConsultor() {
+  return useQuery({
+    queryKey: ['ind', 'por-consultor'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('indicacoes_por_consultor')
+      if (error) throw error
+      return ((data ?? []) as PorConsultor[]).map((r) => ({
+        ...r,
+        indicados: Number(r.indicados),
+        fechados: Number(r.fechados),
+        a_receber: Number(r.a_receber),
+        recebido: Number(r.recebido),
+      }))
+    },
+  })
+}

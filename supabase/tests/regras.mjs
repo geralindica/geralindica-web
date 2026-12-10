@@ -351,6 +351,18 @@ await como('admin', `select public.admin_salvar_plano($1, 'Amil', 'Amil 400 Enfe
 const gv3 = await como('admin', `select count(*)::int n from public.admin_guardiao_vendas() where revisado_em is null`)
 espera('tabela nova reavalia a venda (plano sem ato da venda não acusa desconto)', sim(gv3.ok && gv3.rows[0].n === 0), true)
 
+// --- Saldo por indicador (10/12/2026) ---
+const saldo = await como('c2', `select leads::int, aprovados::int, a_repassar, ja_pago from public.meus_indicadores() where id = $1`, [u.i1])
+espera('consultor vê indicados, fechados, quanto deve e quanto já pagou ao indicador', sim(saldo.ok && saldo.rows.length === 1 && saldo.rows[0].aprovados >= 1), true)
+const vRita = (await um(`select id from public.vendas where lead_id = $1`, [lead3])).id
+espera('outro consultor não marca o Pix', await como('c1', `select public.marcar_pix_indicador($1)`, [vRita]), false, 'não encontrada')
+espera('consultor marca que fez o Pix do indicador', await como('c2', `select public.marcar_pix_indicador($1)`, [vRita]), true)
+const saldo2 = await como('c2', `select a_repassar, ja_pago from public.meus_indicadores() where id = $1`, [u.i1])
+espera('Pix marcado sai do que ele deve', sim(saldo2.ok && Number(saldo2.rows[0].ja_pago) > 0 && Number(saldo2.rows[0].a_repassar) < Number(saldo.rows[0].a_repassar)), true)
+const plan = await como('i1', `select consultor, indicados::int, fechados::int, recebido from public.indicacoes_por_consultor()`)
+espera('indicador vê a planilha por consultor', sim(plan.ok && plan.rows.length >= 1 && plan.rows.some((r) => Number(r.recebido) > 0)), true)
+espera('indicador continua sem ler vendas', sim((await como('i1', `select count(*)::int n from public.vendas`)).rows?.[0]?.n === 0), true)
+
 // --- Área dos sócios ---
 await db.query(`insert into private.socios (email, nome) values ('socio@t.st', 'Sócio Teste')`)
 let socioRecusado = false
